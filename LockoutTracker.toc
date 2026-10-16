@@ -1,4 +1,4 @@
-## Interface: 110207, 120100
+## Interface: 110207, 120105
 ## Title: LockoutTracker
 ## Notes: Track raid/dungeon lockouts and boss progress across all characters
 ## Author: Faralaks
