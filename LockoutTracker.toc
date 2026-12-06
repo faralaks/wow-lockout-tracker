@@ -2,7 +2,7 @@
 ## Title: LockoutTracker
 ## Notes: Track raid/dungeon lockouts and boss progress across all characters
 ## Author: Faralaks
-## Version: 1.0
+## Version: 1.1
 ## SavedVariables: LockoutTrackerDB
 
 Core.lua
