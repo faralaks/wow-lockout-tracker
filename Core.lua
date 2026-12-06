@@ -282,6 +282,19 @@ local function UpdateLockouts()
 end
 
 
+-- Request raid info, then read it ourselves shortly after: UPDATE_INSTANCE_INFO
+-- is not reliably fired after RequestRaidInfo anymore (seen on 12.1.5+)
+local function RequestAndRead(delay)
+    RequestRaidInfo()
+    C_Timer.After(delay or 1.5, function()
+        DebugPrint("Fallback read after RequestRaidInfo, saved instances:", GetNumSavedInstances())
+        UpdateLockouts()
+        if LOT.RefreshUI then
+            LOT:RefreshUI()
+        end
+    end)
+end
+
 -- Event frame
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
@@ -300,10 +313,10 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         CleanupExpiredLockouts()
         InitCharacter()
         UpdateLockouts()
-        RequestRaidInfo()
+        RequestAndRead()
     elseif event == "PLAYER_ENTERING_WORLD" then
         DebugPrint("Entering world - requesting raid info")
-        RequestRaidInfo()
+        RequestAndRead()
     elseif event == "UPDATE_INSTANCE_INFO" then
         DebugPrint("Instance info updated")
         UpdateLockouts()
@@ -313,7 +326,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "BOSS_KILL" or event == "ENCOUNTER_END" then
         DebugPrint("Boss kill/encounter end - requesting raid info")
         -- Lockout is saved by the server shortly after the kill
-        C_Timer.After(2, RequestRaidInfo)
+        C_Timer.After(2, RequestAndRead)
     end
 end)
 
